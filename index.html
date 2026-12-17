@@ -1,0 +1,811 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>École des Prédicateurs</title>
+<meta name="description" content="École des Prédicateurs · Life World Mission · gestion des promotions, présences, évaluations et certificats.">
+<meta name="theme-color" content="#0a4a8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prédicateurs">
+</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Mise en page : barre supérieure (périmètre + rôle) puis rail de navigation à gauche et contenu.
+   Charte du logo : bleu marine (principal), bleu ciel (accent), blanc. */
+:root{
+  --bg:#f2f6fb; --surface:#ffffff; --surface-2:#e8eff7; --ink:#0f1c2e; --muted:#566a80; --line:#d5dfeb;
+  --primary:#0a4a8a; --on-primary:#ffffff; --primary-soft:#e1ebf6;
+  --gold:#1679b3; --gold-soft:#def0fa; --blue:#0a4a8a; --blue-soft:#e6eef8;
+  --sky:#4db2e3;
+  --ok:#1b7442; --ok-soft:#dff1e6; --warn:#94600f; --warn-soft:#faefd8; --bad:#b42318; --bad-soft:#fde5e2;
+  --shadow:0 1px 2px rgba(15,30,55,.06), 0 6px 20px rgba(15,30,55,.07);
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Manrope","Segoe UI",system-ui,sans-serif;
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1220; --surface:#101a2b; --surface-2:#162338; --ink:#e5edf7; --muted:#93a3b8; --line:#24324a;
+    --primary:#6fb8ea; --on-primary:#04121f; --primary-soft:#13294a;
+    --gold:#4db2e3; --gold-soft:#0f2c40; --blue:#8cc6ee; --blue-soft:#142a42; --sky:#4db2e3;
+    --ok:#62cf91; --ok-soft:#14301f; --warn:#e6ad52; --warn-soft:#33260e; --bad:#f2877b; --bad-soft:#3a1714;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1220; --surface:#101a2b; --surface-2:#162338; --ink:#e5edf7; --muted:#93a3b8; --line:#24324a;
+  --primary:#6fb8ea; --on-primary:#04121f; --primary-soft:#13294a;
+  --gold:#4db2e3; --gold-soft:#0f2c40; --blue:#8cc6ee; --blue-soft:#142a42; --sky:#4db2e3;
+  --ok:#62cf91; --ok-soft:#14301f; --warn:#e6ad52; --warn-soft:#33260e; --bad:#f2877b; --bad-soft:#3a1714;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.75rem;font-weight:700;line-height:1.15}
+h2{font-size:1.05rem;font-weight:700}
+h3{font-size:.95rem;font-weight:700}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+.tab{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+
+/* Barre supérieure */
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:inset 0 -3px 0 var(--sky)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+/* Logo posé sur une pastille blanche : jamais de fond sombre derrière, même en mode sombre. */
+.mark{width:42px;height:42px;flex:none;display:block;object-fit:contain;background:#ffffff;border-radius:50%;padding:3px;box-shadow:0 0 0 1px var(--line)}
+.brand b{font-family:var(--f-display);font-size:1.02rem;display:block;line-height:1.1;color:var(--primary)}
+.brand span{font-size:.76rem;color:var(--muted)}
+.scope{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.82rem}
+.scope select{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:4px 8px}
+.spacer{flex:1}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:7px;cursor:pointer;font-weight:600;font-size:.84rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.proto{font-size:.72rem;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:3px 8px;border-radius:99px;white-space:nowrap}
+
+/* Corps */
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.nav{border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:2px;background:var(--surface)}
+.nav .grp{margin:14px 10px 4px}
+.nav .grp:first-child{margin-top:0}
+.nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:transparent;
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+.nav button:hover{background:var(--surface-2);color:var(--ink)}
+.nav button[aria-current="page"]{background:var(--primary-soft);color:var(--primary);box-shadow:inset 3px 0 0 var(--sky)}
+.badge{background:var(--gold);color:var(--surface);font-size:.7rem;font-weight:700;border-radius:99px;padding:1px 7px}
+.main{padding-block:26px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.ph .sub{color:var(--muted);margin-top:4px}
+.ph-act{display:flex;gap:8px;flex-wrap:wrap}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.card > h2{margin-bottom:12px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--sky);border-radius:var(--r);padding:14px 16px}
+.kpi .v{color:var(--primary)}
+.kpi .v{font-family:var(--f-display);font-size:1.7rem;font-weight:700;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:.78rem;color:var(--muted)}
+
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.ok{color:var(--ok);background:var(--ok-soft)}
+.chip.warn{color:var(--warn);background:var(--warn-soft)}
+.chip.bad{color:var(--bad);background:var(--bad-soft)}
+.chip.blue{color:var(--blue);background:var(--blue-soft)}
+.chip.gold{color:var(--gold);background:var(--gold-soft)}
+.chip.mute{color:var(--muted);background:var(--surface-2)}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 13px;font-weight:600;cursor:pointer;font-size:.86rem;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:.8rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.link{border:0;background:none;color:var(--primary);font-weight:700;cursor:pointer;padding:0}
+
+.tw{overflow-x:auto;margin:0 -4px}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem}
+table.t th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n, table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:var(--surface-2)}
+.who b{display:block;font-weight:700}
+.who span{font-size:.78rem;color:var(--muted)}
+.inp{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:5px 8px;width:76px;text-align:right;font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:5px}
+.field input,.field select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;width:100%}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .t1{font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* Frise de la promotion */
+.tl-bar{position:relative;height:46px;margin:30px 0 8px;background:var(--surface-2);border-radius:8px}
+.tl-seg{position:absolute;top:0;bottom:0;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:.78rem;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tl-seg.cours{background:var(--primary-soft);color:var(--primary)}
+.tl-seg.eval{background:var(--gold-soft);color:var(--gold)}
+.tl-pt{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--blue);border:2px solid var(--surface)}
+.tl-today{position:absolute;top:-24px;bottom:-4px;width:2px;background:var(--ink)}
+.tl-today span{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:.7rem;font-weight:700;white-space:nowrap;background:var(--ink);color:var(--surface);padding:1px 7px;border-radius:99px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.8rem;color:var(--muted)}
+.tl-legend b{color:var(--ink);font-weight:700}
+
+.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--sky));border-radius:99px}
+
+/* Programme */
+.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;counter-reset:s}
+.step{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--surface);position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}
+.step .num{font-family:var(--f-display);font-weight:700;font-size:1.3rem;color:var(--primary);line-height:1}
+.step.tbd .nm{color:var(--muted);font-style:italic}
+.step + .step::before{content:"→";position:absolute;left:-10px;top:14px;transform:translateX(-50%);color:var(--muted);font-weight:700}
+
+/* Réseau */
+.hier{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.lvl{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--surface);min-width:0;flex:1 1 140px}
+.lvl b{display:block;font-family:var(--f-display)}
+.lvl span{font-size:.78rem;color:var(--muted)}
+.lvl.here{border-color:var(--primary);background:var(--primary-soft)}
+.tree{display:flex;flex-direction:column;gap:8px}
+.node{border:1px solid var(--line);border-radius:9px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface)}
+.node.l1{margin-left:0}.node.l2{margin-left:22px}.node.l3{margin-left:44px}
+.node.active{border-color:var(--primary)}
+
+/* Admissions */
+.cand{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:18px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.cand:last-child{border-bottom:0}
+.checks{display:flex;flex-direction:column;gap:6px}
+.checks label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:.88rem}
+.checks input{margin-top:3px;accent-color:var(--primary)}
+.cand .acts{display:flex;flex-direction:column;gap:6px}
+
+/* Présences */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-weight:600;cursor:pointer;font-size:.84rem}
+.chips button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.pae{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pae button{border:0;background:var(--surface);padding:5px 11px;cursor:pointer;font-weight:700;font-size:.8rem;color:var(--muted)}
+.pae button + button{border-left:1px solid var(--line)}
+.pae button[aria-pressed="true"][data-v="P"]{background:var(--ok-soft);color:var(--ok)}
+.pae button[aria-pressed="true"][data-v="A"]{background:var(--bad-soft);color:var(--bad)}
+.pae button[aria-pressed="true"][data-v="E"]{background:var(--warn-soft);color:var(--warn)}
+
+/* Parcours étudiant */
+.hero-s{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.avatar{width:54px;height:54px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:1.15rem;flex:none}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.mod{border:1px solid var(--line);border-radius:9px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.mod .grade{font-family:var(--f-display);font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* Fenêtre modale */
+.modal-back{position:fixed;inset:0;background:rgba(8,20,40,.5);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border-radius:12px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--line)}
+.modal.wide{max-width:760px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);gap:10px}
+.modal-b{padding:18px;display:flex;flex-direction:column;gap:14px}
+.modal-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
+.x{border:0;background:transparent;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) 140px 44px;gap:10px;align-items:center}
+.crit input{accent-color:var(--primary);width:100%}
+.total{font-family:var(--f-display);font-size:1.5rem;font-weight:700}
+
+/* Certificat */
+.cert{background:#f8fbff;color:#0f1c2e;border:6px double #0a4a8a;border-radius:6px;padding:32px 28px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.cert .c-logo{width:84px;height:84px;margin:0 auto;display:block}
+.cert .c-org{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:#1679b3;font-weight:700}
+.cert h3{font-family:var(--f-display);font-size:1.8rem;color:#0a4a8a}
+.cert .c-name{font-family:var(--f-display);font-size:1.5rem;font-weight:700;border-bottom:2px solid #4db2e3;display:inline-block;padding:0 18px 4px;margin:0 auto}
+.cert .c-sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px;font-size:.8rem}
+.cert .c-sign div{border-top:1px solid #7a8ca3;padding-top:6px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:9px;font-weight:600;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+.note{background:var(--blue-soft);color:var(--ink);border-radius:9px;padding:12px 14px;font-size:.86rem;display:flex;gap:10px}
+.note b{color:var(--blue)}
+.switch{display:inline-flex;align-items:center;gap:8px}
+.switch i{width:34px;height:20px;border-radius:99px;background:var(--line);position:relative;display:inline-block}
+.switch i::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--surface);top:3px;left:3px}
+.switch.on i{background:var(--primary)}
+.switch.on i::after{left:17px}
+
+@media (max-width: 980px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chain{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .step + .step::before{display:none}
+  .cols-3{grid-template-columns:1fr}
+}
+@media (max-width: 860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;gap:4px}
+  .nav .grp{display:none}
+  .nav button{width:auto;white-space:nowrap}
+  .cols{grid-template-columns:1fr}
+  .cand{grid-template-columns:1fr}
+  .cand .acts{flex-direction:row}
+  .form{grid-template-columns:1fr}
+  .node.l2{margin-left:12px}.node.l3{margin-left:24px}
+}
+@media (max-width: 520px){
+  h1{font-size:1.4rem}
+  .chain{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .crit{grid-template-columns:1fr 44px}
+  .crit span:first-child{grid-column:1/-1}
+  .scope{order:3;width:100%}
+}
+@media (prefers-reduced-motion: no-preference){
+  .main .wrap{animation:in .25s ease-out}
+  @keyframes in{from{transform:translateY(4px)}to{transform:none}}
+}
+</style>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="mark" src="logo.png" alt="Logo Life World Mission" width="42" height="42">
+    <div><b>École des Prédicateurs</b><span>Life World Mission</span></div>
+  </div>
+  <div class="scope">
+    <label class="muted" for="sel-pays">Périmètre</label>
+    <select id="sel-pays" aria-label="Pays">
+      <option>Gabon</option>
+      <option disabled>Autres pays (à déployer)</option>
+    </select>
+    <select id="sel-district" aria-label="District">
+      <option>District de l'Estuaire</option>
+      <option disabled>Autres districts (à ouvrir)</option>
+    </select>
+  </div>
+  <div class="spacer"></div>
+  <span class="proto">Maquette · données fictives</span>
+  <div class="seg" role="group" aria-label="Voir en tant que" id="roles">
+    <button data-a="role" data-role="direction">Direction</button>
+    <button data-a="role" data-role="enseignant">Enseignant</button>
+    <button data-a="role" data-role="etudiant">Étudiant</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
+  <main class="main"><div class="wrap" id="view"></div></main>
+</div>
+
+<div class="modal-back" id="modal" hidden><div class="modal" role="dialog" aria-modal="true" id="modal-box"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const D = s => new Date(s + 'T00:00:00');
+const addDays = (s,n) => { const d = D(s); d.setDate(d.getDate()+n); return iso(d); };
+const fd = s => s ? D(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}) : 'à planifier';
+const fdl = s => D(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const num = n => n == null ? '—' : (Math.round(n*100)/100).toLocaleString('fr-FR',{maximumFractionDigits:2});
+const hash = s => { let x = 7; for (const c of s) x = (x*31 + c.charCodeAt(0)) >>> 0; return x; };
+const TODAY = '2026-12-03';
+
+/* ---------- Données de démonstration (fictives) ---------- */
+const S = {
+  role:'direction', view:'dashboard',
+  me:{ student:'s1', teacher:'t2' },
+  attModule:'SB5', attSeance:2, gradeModule:'SB5',
+  seuil:10,
+  promo:{ nom:'Promotion 2026', coursDebut:'2026-08-29', coursFin:'2026-11-14', evalDebut:'2026-11-17', evalFin:'2026-12-12', delib:'2026-12-15', remise:'2026-12-20', lieu:"Temple du district de l'Estuaire, Libreville" },
+  prereqs:[
+    {id:'p1', label:"Membre actif d'une assemblée (durée à confirmer)"},
+    {id:'p2', label:"Lettre de recommandation du pasteur de l'assemblée"},
+    {id:'p3', label:"Date de nouvelle naissance renseignée (ancienneté minimale à fixer)"},
+    {id:'p4', label:"Formations classiques suivies (nombre minimal à fixer)"},
+    {id:'p5', label:"Entretien avec la direction de l'école"}
+  ],
+  teachers:[
+    {id:'t1', titre:'Pasteur', prenom:'Jean-Marc', nom:'Ella Mba', assemblee:"Assemblée de Nzeng-Ayong"},
+    {id:'t2', titre:'Ancien', prenom:'Gaspard', nom:'Nziengui', assemblee:"Assemblée d'Owendo"},
+    {id:'t3', titre:'Pasteur', prenom:'Martin', nom:'Ayo Bekale', assemblee:"Assemblée d'Akanda"},
+    {id:'t4', titre:'Frère', prenom:'Rodrigue', nom:'Mouloungui', assemblee:"Assemblée d'Akébé"},
+    {id:'t5', titre:'Frère', prenom:'André', nom:'Ondo Mintsa', assemblee:"Assemblée de Nzeng-Ayong"}
+  ],
+  modules:[
+    {id:'PRE', nom:'Prérequis', groupe:'prerequis', heures:12, coef:1, prof:'t4', prereq:[], exam:'2026-11-17', mode:'Présentiel',
+     desc:"Module d'entrée : les bases à acquérir avant l'éthique et les sessions (contenu à préciser)."},
+    {id:'ETH', nom:'Éthique et déontologie', groupe:'principal', heures:18, coef:2, prof:'t1', prereq:['PRE'], exam:'2026-11-18', mode:'Présentiel',
+     desc:"Conduite du prédicateur, responsabilité envers l'assemblée, confidentialité, rapport à l'autorité spirituelle."},
+    {id:'SB1', nom:'Les fondements', groupe:'seminaire', session:1, heures:9, coef:1, prof:'t2', prereq:['ETH'], exam:'2026-11-19', mode:'Présentiel'},
+    {id:'SB2', nom:'', groupe:'seminaire', session:2, heures:9, coef:1, prof:'t3', prereq:['SB1'], exam:'2026-11-21', mode:'Présentiel'},
+    {id:'SB3', nom:'', groupe:'seminaire', session:3, heures:9, coef:1, prof:'t4', prereq:['SB2'], exam:'2026-11-24', mode:'Présentiel'},
+    {id:'SB4', nom:'', groupe:'seminaire', session:4, heures:9, coef:1, prof:'t5', prereq:['SB3'], exam:'2026-11-26', mode:'Présentiel'},
+    {id:'SB5', nom:'', groupe:'seminaire', session:5, heures:9, coef:1, prof:'t3', prereq:['SB4'], exam:'2026-12-01', mode:'Présentiel'},
+    {id:'SB6', nom:'', groupe:'seminaire', session:6, heures:9, coef:1, prof:'t2', prereq:['SB5'], exam:'2026-12-08', mode:'Présentiel'}
+  ],
+  students:[
+    {id:'s1', prenom:'Paul', nom:'Obame Nguema', assemblee:"Assemblée d'Owendo"},
+    {id:'s2', prenom:'Gédéon', nom:'Mintsa Obiang', assemblee:"Assemblée de Nzeng-Ayong"},
+    {id:'s3', prenom:'Daniel', nom:'Moussavou', assemblee:"Assemblée d'Akébé"},
+    {id:'s4', prenom:'Ézéchiel', nom:'Nzé Ondo', assemblee:"Assemblée d'Akanda"},
+    {id:'s5', prenom:'Samuel', nom:'Mba Ella', assemblee:"Assemblée d'Owendo"},
+    {id:'s6', prenom:'Ruben', nom:'Ndong Essono', assemblee:"Assemblée de Nzeng-Ayong"},
+    {id:'s7', prenom:'Josué', nom:'Boussougou', assemblee:"Assemblée d'Akébé"},
+    {id:'s8', prenom:'David', nom:'Mengue Mezui', assemblee:"Assemblée d'Akanda"},
+    {id:'s9', prenom:'Élie', nom:'Koumba', assemblee:"Assemblée d'Owendo"},
+    {id:'s10', prenom:'Philippe', nom:'Ovono Ndong', assemblee:"Assemblée de Nzeng-Ayong"}
+  ],
+  candidates:[
+    {id:'c1', prenom:'Hervé', nom:'Bivigou', assemblee:"Assemblée d'Akanda", depot:'2026-11-10', recommandePar:'Pasteur de l\'assemblée', nn:'2018-06-10', formations:4, checks:{p1:true,p2:true,p3:true,p4:true,p5:false}, statut:'attente'},
+    {id:'c2', prenom:'Stéphane', nom:'Nguema Ndong', assemblee:"Assemblée d'Owendo", depot:'2026-11-18', recommandePar:'Pasteur de l\'assemblée', nn:'2015-03-22', formations:6, checks:{p1:true,p2:true,p3:true,p4:true,p5:true}, statut:'attente'},
+    {id:'c3', prenom:'Christian', nom:'Mabika', assemblee:"Assemblée d'Akébé", depot:'2026-11-25', recommandePar:'—', nn:'2021-09-05', formations:2, checks:{p1:true,p2:false,p3:true,p4:true,p5:false}, statut:'attente'},
+    {id:'c4', prenom:'Luc', nom:'Assoumou', assemblee:"Assemblée de Nzeng-Ayong", depot:'2026-12-01', recommandePar:'Pasteur de l\'assemblée', nn:null, formations:1, checks:{p1:false,p2:true,p3:false,p4:false,p5:false}, statut:'attente'}
+  ],
+  grades:{}, att:{}
+};
+
+// Séances : 3 par unité, deux créneaux le samedi (matin, après-midi) du 29 août au 14 nov.
+S.modules.forEach((m,i) => {
+  m.seances = [0,1,2].map(k => { const g = i*3 + k; return { date:addDays('2026-08-29',Math.floor(g/2)*7), slot: g%2 ? 'Après-midi · 14 h' : 'Matin · 9 h' }; });
+});
+// Notes : modules évalués avant aujourd'hui ; session 5 partiellement saisie ; session 6 pas encore évaluée.
+S.modules.forEach(m => S.students.forEach((s,si) => {
+  if (m.id === 'SB6') return;
+  const x = hash(s.id + m.id);
+  const g = { ecrit: Math.min(20, 8 + (x % 10) + ((x>>4)%2)*0.5) };
+  if (m.id !== 'SB5' || si % 2 === 0) g.pratique = Math.min(20, 9 + ((x>>8) % 9) + ((x>>12)%2)*0.5);
+  S.grades[s.id + '|' + m.id] = g;
+}));
+// Présences
+S.modules.forEach(m => m.seances.forEach((se,k) => S.students.forEach(s => {
+  const x = hash(s.id + m.id + k) % 100;
+  S.att[`${m.id}|${k}|${s.id}`] = x < 86 ? 'P' : x < 94 ? 'E' : 'A';
+})));
+
+/* ---------- Accesseurs ---------- */
+const stu = id => S.students.find(s => s.id === id);
+const mod = id => S.modules.find(m => m.id === id);
+const prof = id => S.teachers.find(t => t.id === id);
+const full = p => `${p.prenom} ${p.nom}`;
+const profName = id => { const t = prof(id); return t ? `${t.titre} ${full(t)}` : '—'; };
+const initials = p => (p.prenom[0] + p.nom[0]).toUpperCase();
+const modTitle = m => m.groupe === 'seminaire' ? `Session ${m.session} · ${m.nom || 'intitulé à définir'}` : m.nom;
+const modShort = m => m.groupe === 'seminaire' ? `S${m.session}` : m.id;
+const grade = (sid, mid) => S.grades[sid + '|' + mid] || {};
+const moy = g => (g.ecrit != null && g.pratique != null) ? (g.ecrit + g.pratique) / 2 : null;
+const visibleModules = () => S.role === 'enseignant' ? S.modules.filter(m => m.prof === S.me.teacher) : S.modules;
+
+function avgGen(sid){
+  let sum = 0, w = 0, missing = [];
+  S.modules.forEach(m => { const v = moy(grade(sid, m.id)); if (v == null) missing.push(m); else { sum += v*m.coef; w += m.coef; } });
+  return { avg: w ? sum/w : null, missing, complete: missing.length === 0 };
+}
+function attRate(filterSid){
+  let p = 0, t = 0;
+  for (const [k,v] of Object.entries(S.att)) { if (filterSid && !k.endsWith('|' + filterSid)) continue; t++; if (v === 'P') p++; }
+  return t ? p/t : 0;
+}
+function mention(v){
+  if (v == null) return '';
+  if (v >= 16) return 'Très bien'; if (v >= 14) return 'Bien'; if (v >= 12) return 'Assez bien'; if (v >= S.seuil) return 'Passable'; return '';
+}
+
+/* ---------- Petits composants ---------- */
+const chip = (k, t) => `<span class="chip ${k}">${t}</span>`;
+const hdr = (t, sub, act='') => `<div class="ph"><div><h1>${t}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div><div class="ph-act">${act}</div></div>`;
+const kpi = (l, v, d) => `<div class="kpi"><div class="label">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+const who = (p, sub) => `<div class="who"><b>${esc(full(p))}</b><span>${esc(sub)}</span></div>`;
+
+function periodChip(){
+  const p = S.promo;
+  if (TODAY < p.coursDebut) return chip('mute','Promotion à venir');
+  if (TODAY <= p.coursFin) return chip('ok','Période de cours');
+  if (TODAY < p.evalDebut) return chip('mute','Intersession');
+  if (TODAY <= p.evalFin) return chip('gold',"Période d'évaluation en cours");
+  if (TODAY <= p.delib) return chip('blue','Délibération');
+  return chip('ok','Promotion clôturée');
+}
+function timeline(){
+  const p = S.promo, a = D(p.coursDebut), b = D(p.remise);
+  const pc = s => Math.max(0, Math.min(100, (D(s) - a) / (b - a) * 100));
+  return `<section class="card">
+    <div class="card-h"><h2>${p.nom} · calendrier</h2>${periodChip()}</div>
+    <div class="tl-bar" role="img" aria-label="Frise : cours du ${fd(p.coursDebut)} au ${fd(p.coursFin)}, évaluations du ${fd(p.evalDebut)} au ${fd(p.evalFin)}">
+      <div class="tl-seg cours" style="left:${pc(p.coursDebut)}%;width:${pc(p.coursFin)-pc(p.coursDebut)}%">Période de cours</div>
+      <div class="tl-seg eval" style="left:${pc(p.evalDebut)}%;width:${pc(p.evalFin)-pc(p.evalDebut)}%">Évaluations</div>
+      <div class="tl-pt" style="left:${pc(p.delib)}%" title="Délibération"></div>
+      <div class="tl-pt" style="left:${pc(p.remise)}%;background:var(--gold)" title="Remise des certificats"></div>
+      <div class="tl-today" style="left:${pc(TODAY)}%"><span>Aujourd'hui</span></div>
+    </div>
+    <div class="tl-legend">
+      <span>Cours : <b>${fd(p.coursDebut)} → ${fd(p.coursFin)}</b></span>
+      <span>Évaluations : <b>${fd(p.evalDebut)} → ${fd(p.evalFin)}</b></span>
+      <span>Délibération : <b>${fd(p.delib)}</b></span>
+      <span>Remise des certificats : <b>${fd(p.remise)}</b></span>
+    </div>
+  </section>`;
+}
+
+/* ---------- Vues : Direction ---------- */
+const V = {};
+
+V.dashboard = () => {
+  const pending = S.candidates.filter(c => c.statut === 'attente');
+  const missing = S.modules.filter(m => m.exam && m.exam <= TODAY)
+    .map(m => ({ m, n: S.students.filter(s => moy(grade(s.id, m.id)) == null).length })).filter(x => x.n);
+  const exams = S.modules.filter(m => m.exam).sort((a,b) => a.exam.localeCompare(b.exam));
+  return hdr('Tableau de bord', `${S.promo.nom} · District de l'Estuaire · Gabon`) + timeline() +
+  `<div class="kpis">
+    ${kpi('Étudiants', S.students.length, 'inscrits à la promotion')}
+    ${kpi('Enseignants', S.teachers.length, 'corps enseignant du district')}
+    ${kpi('Modules', 3, 'Prérequis · Éthique · 6 sessions')}
+    ${kpi('Présence', Math.round(attRate()*100) + ' %', 'sur l\'ensemble des séances')}
+  </div>
+  <div class="cols">
+    <section class="card"><h2>À traiter</h2><div class="list">
+      ${pending.length ? `<div class="li"><div><div class="t1">${pending.length} candidature${pending.length>1?'s':''} à examiner</div><div class="small muted">Promotion 2027 · vérification des conditions d'admission</div></div><button class="btn sm" data-a="go" data-view="admissions">Examiner</button></div>` : ''}
+      ${missing.map(x => `<div class="li"><div><div class="t1">Notes à saisir · ${esc(modTitle(x.m))}</div><div class="small muted">${x.n} étudiant${x.n>1?'s':''} sans note complète · ${esc(profName(x.m.prof))}</div></div><button class="btn sm" data-a="go" data-view="evaluations" data-mod="${x.m.id}">Ouvrir</button></div>`).join('')}
+      <div class="li"><div><div class="t1">Délibération de la promotion</div><div class="small muted">${fdl(S.promo.delib)}</div></div><button class="btn sm" data-a="go" data-view="deliberation">Préparer</button></div>
+    </div></section>
+    <section class="card"><h2>Calendrier des évaluations</h2><div class="list">
+      ${exams.map(m => `<div class="li"><div><div class="t1">${esc(modTitle(m))}</div><div class="small muted">${fdl(m.exam)}</div></div>${m.exam < TODAY ? chip('ok','Passée') : m.exam === TODAY ? chip('gold','Aujourd\'hui') : chip('blue','À venir')}</div>`).join('')}
+    </div></section>
+  </div>
+  <section class="card"><h2>Avancement de la saisie des notes</h2><div class="list">
+    ${S.modules.map(m => { const n = S.students.filter(s => moy(grade(s.id, m.id)) != null).length, p = Math.round(n/S.students.length*100);
+      return `<div class="li" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 60px;gap:14px"><span class="t1">${esc(modTitle(m))}</span><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div><span class="tab small" style="text-align:right">${n}/${S.students.length}</span></div>`; }).join('')}
+  </div></section>`;
+};
+
+V.reseau = () => hdr('Réseau des écoles', "L'école est rattachée à l'organisation de l'Église : chaque pays, puis chaque district, peut ouvrir sa propre école.") +
+  `<section class="card"><h2>Organisation de l'Église</h2><div class="hier">
+    ${[['Bureau Afrique','Président'],['Zone ecclésiastique','Point focal'],['Pays','Coordonnateur national'],['District','Coordonnateur de district'],['Assemblée','Pasteur'],['Membres','Fidèles']]
+      .map(([a,b]) => `<div class="lvl ${a==='District'?'here':''}"><b>${a}</b><span>${b}</span></div>`).join('')}
+  </div><p class="small muted" style="margin-top:10px">L'école des prédicateurs se gère au niveau du <b>district</b>. Le coordonnateur national et le bureau Afrique consultent les chiffres de leur périmètre.</p></section>
+  <section class="card"><div class="card-h"><h2>Déploiement</h2>${chip('gold','Pilote : Gabon')}</div><div class="tree">
+    <div class="node l1"><div><b>Bureau Afrique</b><div class="small muted">38 pays en Afrique + diaspora</div></div>${chip('mute','Vue consolidée')}</div>
+    <div class="node l2"><div><b>Zone ecclésiastique (nom à renseigner)</b><div class="small muted">Point focal de la zone</div></div>${chip('mute','1 pays actif')}</div>
+    <div class="node l2 active"><div><b>Gabon</b><div class="small muted">Coordonnateur national</div></div>${chip('ok','Pays pilote')}</div>
+    <div class="node l3 active"><div><b>District de l'Estuaire</b><div class="small muted">${S.students.length} étudiants · ${S.teachers.length} enseignants · ${S.promo.nom}</div></div>${chip('ok','École active')}</div>
+    <div class="node l3"><div><b>Autres districts du Gabon</b><div class="small muted">Une école peut être ouverte dans chaque district</div></div><button class="btn sm" data-a="toast" data-msg="Ouverture d'une école de district : fonctionnalité prévue">Ouvrir une école</button></div>
+    <div class="node l2"><div><b>Autres pays et diaspora</b><div class="small muted">Déploiement progressif après le pilote</div></div>${chip('mute','À configurer')}</div>
+  </div></section>`;
+
+V.admissions = () => {
+  const att = S.candidates.filter(c => c.statut === 'attente'), adm = S.candidates.filter(c => c.statut === 'admis'), ref = S.candidates.filter(c => c.statut === 'refuse');
+  return hdr('Admissions', 'Candidatures pour la Promotion 2027 · District de l\'Estuaire', `<button class="btn primary" data-a="new-cand">Nouvelle candidature</button>`) +
+  `<div class="note"><b>Conditions</b><span>Selon la règle de l'Église, les femmes ne prêchent pas : seuls les hommes peuvent intégrer l'école comme aspirants prédicateurs. La liste des conditions d'admission est provisoire et se modifie dans <button class="link" data-a="go" data-view="parametres">Paramètres</button>. Une candidature ne peut être admise que lorsque toutes les conditions sont cochées. Une fois admis, l'étudiant commence par le module Prérequis.</span></div>
+  <section class="card"><div class="card-h"><h2>En attente de décision</h2>${chip('gold', att.length + ' dossier' + (att.length>1?'s':''))}</div>
+    ${att.length ? att.map(c => { const n = S.prereqs.filter(p => c.checks[p.id]).length, ok = n === S.prereqs.length;
+      return `<div class="cand">
+        <div>${who(c, c.assemblee)}<div class="small muted" style="margin-top:6px">Déposée le ${fd(c.depot)} · Recommandation : ${esc(c.recommandePar)}</div>
+          <div class="small" style="margin-top:4px">Nouvelle naissance : <b>${c.nn ? D(c.nn).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}) : 'non renseignée'}</b> · Formations classiques : <b>${c.formations ?? 0}</b></div>
+          <div style="margin-top:8px">${ok ? chip('ok','Conditions remplies') : chip('warn', `${n}/${S.prereqs.length} conditions`)}</div></div>
+        <div class="checks">${S.prereqs.map(p => `<label><input type="checkbox" id="chk-${c.id}-${p.id}" data-c="prereq" data-cand="${c.id}" data-p="${p.id}" ${c.checks[p.id]?'checked':''}> ${esc(p.label)}</label>`).join('')}</div>
+        <div class="acts"><button class="btn primary sm" data-a="admit" data-cand="${c.id}" ${ok?'':'disabled'}>Admettre</button><button class="btn sm danger" data-a="refuse" data-cand="${c.id}">Refuser</button></div>
+      </div>`; }).join('') : '<p class="muted">Aucune candidature en attente.</p>'}
+  </section>
+  <div class="cols">
+    <section class="card"><h2>Admis pour la Promotion 2027</h2>${adm.length ? `<div class="list">${adm.map(c => `<div class="li">${who(c, c.assemblee)}${chip('ok','Admis')}</div>`).join('')}</div>` : '<p class="muted small">Aucun candidat admis pour le moment.</p>'}</section>
+    <section class="card"><h2>Candidatures refusées</h2>${ref.length ? `<div class="list">${ref.map(c => `<div class="li">${who(c, c.assemblee)}<button class="btn sm" data-a="reopen" data-cand="${c.id}">Réexaminer</button></div>`).join('')}</div>` : '<p class="muted small">Aucune.</p>'}</section>
+  </div>`;
+};
+
+V.promotion = () => {
+  const rows = S.modules.flatMap(m => m.seances.map((se,k) => ({ m, k, ...se }))).sort((a,b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+  return hdr('Promotion & calendrier', `${S.promo.nom} · ${esc(S.promo.lieu)}`) + timeline() +
+  `<section class="card"><div class="card-h"><h2>Planning des séances</h2><span class="small muted">${rows.length} séances · le samedi</span></div><div class="tw"><table class="t">
+    <thead><tr><th>Date</th><th>Créneau</th><th>Module</th><th>Enseignant</th><th>Mode</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="tab">${fd(r.date)}</td><td>${r.slot}</td><td>${esc(modTitle(r.m))}</td><td>${esc(profName(r.m.prof))}</td><td>${chip('ok','Présentiel')}</td>
+      <td class="n"><button class="btn sm" data-a="go" data-view="presences" data-mod="${r.m.id}" data-seance="${r.k}">Présences</button></td></tr>`).join('')}
+  </tbody></table></div></section>`;
+};
+
+V.programme = () => {
+  const pre = S.modules.filter(m => m.groupe === 'prerequis'), main = S.modules.filter(m => m.groupe === 'principal'), sem = S.modules.filter(m => m.groupe === 'seminaire').sort((a,b) => a.session - b.session), other = S.modules.filter(m => m.groupe === 'autre');
+  const card = m => `<div class="mod"><div class="card-h" style="margin:0"><h3>${esc(m.nom)}</h3>${chip('ok', m.mode)}</div>
+      ${m.desc ? `<p class="small muted">${esc(m.desc)}</p>` : ''}
+      <div class="small">${esc(profName(m.prof))} · ${m.heures} h · coefficient ${m.coef}</div>
+      <div class="small muted">Requiert : ${m.prereq.length ? m.prereq.map(id => esc(modTitle(mod(id)))).join(', ') : 'rien, c\'est le point de départ'}</div></div>`;
+  return hdr('Programme', 'Trois modules : Prérequis, Éthique et déontologie, Sessions', `<button class="btn primary" data-a="new-mod">Ajouter un module</button>`) +
+  `<section class="card"><div class="card-h"><h2>Module 1 · Prérequis</h2><span class="small muted">Premier module du parcours</span></div><div class="mods">${pre.map(card).join('')}</div></section>
+  <section class="card"><h2>Module 2 · Éthique et déontologie</h2><div class="mods">${main.map(card).join('')}</div></section>
+  <section class="card"><div class="card-h"><h2>Module 3 · Sessions</h2><span class="small muted">Après le module 2 · séminaire biblique en 6 sessions, chacune après la précédente</span></div>
+    <div class="chain">${sem.map(m => `<div class="step ${m.nom ? '' : 'tbd'}"><span class="num">${m.session}</span>
+      <span class="nm small"><b>${esc(m.nom || 'Intitulé à définir')}</b></span>
+      <span class="small muted">${esc(profName(m.prof))}</span><span class="small muted">${m.heures} h · coef. ${m.coef}</span>
+      <button class="link small" style="text-align:left" data-a="rename" data-mod="${m.id}">Renommer</button></div>`).join('')}</div>
+  </section>
+  ${other.length ? `<section class="card"><h2>Autres modules</h2><div class="mods">${other.map(card).join('')}</div></section>` : ''}
+  <div class="note"><b>Enseignement en ligne</b><span>Tous les modules sont en présentiel. Le champ « Mode » est déjà prévu : un module pourra passer en ligne (supports, vidéos, évaluations à distance) sans changer le reste de la plateforme.</span></div>`;
+};
+
+V.etudiants = () => hdr('Étudiants', `${S.promo.nom} · ${S.students.length} inscrits · cliquez sur une ligne pour ouvrir la fiche`) +
+  `<section class="card"><div class="tw"><table class="t"><thead><tr><th>Étudiant</th><th class="n">Présence</th><th class="n">Moyenne provisoire</th><th>Statut</th></tr></thead><tbody>
+  ${S.students.map(s => { const g = avgGen(s.id);
+    return `<tr class="clickable" data-a="fiche" data-sid="${s.id}"><td>${who(s, s.assemblee)}</td><td class="n">${Math.round(attRate(s.id)*100)} %</td><td class="n">${num(g.avg)}</td><td>${chip('ok','Inscrit')}</td></tr>`; }).join('')}
+  </tbody></table></div></section>`;
+
+V.enseignants = () => hdr('Corps enseignant', `${S.teachers.length} enseignants · District de l'Estuaire`, `<button class="btn" data-a="toast" data-msg="Ajout d'un enseignant : formulaire prévu dans la version 1">Ajouter un enseignant</button>`) +
+  `<div class="mods">${S.teachers.map(t => { const ms = S.modules.filter(m => m.prof === t.id), h = ms.reduce((a,m) => a + m.heures, 0);
+    return `<div class="mod"><div style="display:flex;gap:12px;align-items:center"><div class="avatar" style="width:42px;height:42px;font-size:.95rem">${initials(t)}</div>${who({prenom:t.titre + ' ' + t.prenom, nom:t.nom}, t.assemblee)}</div>
+      <div class="label">Modules</div><div class="list">${ms.map(m => `<div class="small">${esc(modTitle(m))}</div>`).join('') || '<span class="small muted">Aucun</span>'}</div>
+      <div class="small muted">${h} h d'enseignement cette promotion</div></div>`; }).join('')}</div>`;
+
+/* ---------- Vues partagées : présences et évaluations ---------- */
+V.presences = () => {
+  const ms = visibleModules();
+  if (!ms.find(m => m.id === S.attModule)) { S.attModule = ms[0].id; S.attSeance = 0; }
+  const m = mod(S.attModule);
+  const head = hdr('Présences', 'Feuille d\'appel par séance');
+  const moduleChips = `<div class="chips">${ms.map(x => `<button aria-pressed="${x.id===m.id}" data-a="att-mod" data-mod="${x.id}">${esc(modShort(x) === x.id ? x.nom : 'Session ' + x.session)}</button>`).join('')}</div>`;
+  if (!m.seances.length) return head + moduleChips + `<section class="card"><p class="muted">Aucune séance planifiée pour ce module.</p></section>`;
+  const k = Math.min(S.attSeance, m.seances.length - 1), se = m.seances[k];
+  const vals = S.students.map(s => S.att[`${m.id}|${k}|${s.id}`]);
+  const cnt = v => vals.filter(x => x === v).length;
+  return head + moduleChips +
+  `<section class="card"><div class="card-h"><div><h2>${esc(modTitle(m))}</h2><p class="small muted">${esc(profName(m.prof))} · ${chip('ok','Présentiel')} ${chip('mute','En ligne : prévu')}</p></div>
+    <div class="chips">${m.seances.map((x,i) => `<button aria-pressed="${i===k}" data-a="att-seance" data-k="${i}">${fd(x.date)} · ${x.slot.split(' ·')[0]}</button>`).join('')}</div></div>
+    <p class="small" style="margin-bottom:8px">${chip('ok', cnt('P') + ' présents')} ${chip('warn', cnt('E') + ' excusés')} ${chip('bad', cnt('A') + ' absents')}</p>
+    <div class="tw"><table class="t"><thead><tr><th>Étudiant</th><th class="n">Appel</th></tr></thead><tbody>
+    ${S.students.map(s => { const v = S.att[`${m.id}|${k}|${s.id}`];
+      return `<tr><td>${who(s, s.assemblee)}</td><td class="n"><div class="pae" role="group" aria-label="Présence de ${esc(full(s))}">
+        ${[['P','Présent'],['E','Excusé'],['A','Absent']].map(([c,l]) => `<button data-a="att" data-sid="${s.id}" data-v="${c}" aria-pressed="${v===c}" title="${l}">${l}</button>`).join('')}
+      </div></td></tr>`; }).join('')}
+    </tbody></table></div></section>`;
+};
+
+V.evaluations = () => {
+  const ms = visibleModules();
+  if (!ms.find(m => m.id === S.gradeModule)) S.gradeModule = ms[0].id;
+  const m = mod(S.gradeModule);
+  const done = S.students.filter(s => moy(grade(s.id, m.id)) != null).length;
+  return hdr('Évaluations', 'Moyenne du module = (épreuve écrite + diction) ÷ 2') +
+  `<div class="chips">${ms.map(x => `<button aria-pressed="${x.id===m.id}" data-a="grade-mod" data-mod="${x.id}">${esc(x.groupe==='seminaire' ? 'Session ' + x.session : x.nom)}</button>`).join('')}</div>
+  <section class="card"><div class="card-h"><div><h2>${esc(modTitle(m))}</h2><p class="small muted">${esc(profName(m.prof))} · examen ${m.exam ? 'le ' + fdl(m.exam) : 'à planifier'} · coefficient ${m.coef}</p></div>
+    ${done === S.students.length ? chip('ok','Saisie complète') : chip('warn', `${done}/${S.students.length} notes complètes`)}</div>
+    <div class="tw"><table class="t"><thead><tr><th>Étudiant</th><th class="n">Écrit /20</th><th class="n">Diction /20</th><th class="n">Moyenne</th><th>Résultat</th></tr></thead><tbody>
+    ${S.students.map(s => { const g = grade(s.id, m.id), v = moy(g);
+      return `<tr><td>${who(s, s.assemblee)}</td>
+        <td class="n"><input class="inp" type="number" min="0" max="20" step="0.25" id="g-${s.id}-${m.id}" aria-label="Note écrite de ${esc(full(s))}" data-c="grade" data-sid="${s.id}" value="${g.ecrit ?? ''}" placeholder="—"></td>
+        <td class="n"><span class="tab" style="margin-right:8px">${num(g.pratique)}</span><button class="btn sm" data-a="grille" data-sid="${s.id}">Grille</button></td>
+        <td class="n"><b>${num(v)}</b></td>
+        <td>${v == null ? chip('mute','En attente') : v >= S.seuil ? chip('ok','Validé') : chip('bad','À reprendre')}</td></tr>`; }).join('')}
+    </tbody></table></div></section>`;
+};
+
+V.deliberation = () => {
+  const rows = S.students.map(s => ({ s, g: avgGen(s.id) })).sort((a,b) => (b.g.avg ?? 0) - (a.g.avg ?? 0));
+  const ready = rows.filter(r => r.g.complete).length;
+  return hdr('Délibération', `${S.promo.nom} · séance prévue ${fdl(S.promo.delib)} · seuil de validation ${S.seuil}/20`,
+    `<button class="btn primary" ${ready === rows.length ? '' : 'disabled'} data-a="toast" data-msg="Résultats publiés aux étudiants">Publier les résultats</button>`) +
+  `${ready < rows.length ? `<div class="note"><b>En attente</b><span>La délibération sera possible lorsque toutes les notes seront saisies. Les moyennes ci-dessous sont provisoires (calculées sur les modules déjà notés, pondérées par les coefficients).</span></div>` : ''}
+  <section class="card"><div class="tw"><table class="t"><thead><tr><th>Étudiant</th>${S.modules.map(m => `<th class="n" title="${esc(modTitle(m))}">${modShort(m)}</th>`).join('')}<th class="n">Moyenne</th><th>Décision</th><th></th></tr></thead><tbody>
+  ${rows.map(({s,g}) => `<tr><td>${who(s, s.assemblee)}</td>
+    ${S.modules.map(m => { const v = moy(grade(s.id, m.id)); return `<td class="n" style="${v != null && v < S.seuil ? 'color:var(--bad)' : ''}">${num(v)}</td>`; }).join('')}
+    <td class="n"><b>${num(g.avg)}</b></td>
+    <td>${!g.complete ? chip('mute','Provisoire') : g.avg >= S.seuil ? chip('ok','Admis · ' + mention(g.avg)) : chip('bad','Ajourné')}</td>
+    <td class="n"><button class="btn sm" data-a="cert" data-sid="${s.id}">Certificat</button></td></tr>`).join('')}
+  </tbody></table></div></section>`;
+};
+
+V.parametres = () => hdr('Paramètres', "Réglages de l'école du district, modifiables par la direction") +
+  `<div class="cols">
+  <section class="card"><h2>Conditions d'admission</h2><div class="list">
+    ${S.prereqs.map(p => `<div class="li"><span>${esc(p.label)}</span><button class="btn sm danger" data-a="del-prereq" data-p="${p.id}">Retirer</button></div>`).join('')}
+  </div><form data-f="prereq" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><input id="new-prereq" required placeholder="Nouvelle condition" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface)"><button class="btn primary">Ajouter</button></form></section>
+  <section class="card"><h2>Règles d'évaluation</h2><div class="list">
+    <div class="li"><label for="seuil">Seuil de validation d'un module</label><span><input class="inp" id="seuil" type="number" min="0" max="20" step="0.5" value="${S.seuil}" data-c="seuil"> /20</span></div>
+    <div class="li"><span>Moyenne d'un module</span><span class="muted small">(écrit + diction) ÷ 2</span></div>
+    <div class="li"><span>Moyenne générale</span><span class="muted small">pondérée par les coefficients</span></div>
+    <div class="li"><span>Grille de diction</span><span class="muted small">4 critères notés sur 5</span></div>
+  </div></section>
+  <section class="card"><h2>Modes d'enseignement</h2><div class="list">
+    <div class="li"><div><div class="t1">Présentiel</div><div class="small muted">Mode actuel de tous les modules</div></div><span class="switch on"><i></i>Actif</span></div>
+    <div class="li"><div><div class="t1">En ligne</div><div class="small muted">Supports, vidéos et évaluations à distance</div></div><span class="switch"><i></i>Prévu</span></div>
+  </div></section>
+  <section class="card"><h2>Rôles et accès</h2><div class="tw"><table class="t"><thead><tr><th>Rôle</th><th>Accès</th></tr></thead><tbody>
+    <tr><td><b>Direction de l'école</b></td><td>Tout le district : admissions, programme, notes, délibération</td></tr>
+    <tr><td><b>Secrétariat</b> ${chip('mute','prévu')}</td><td>Inscriptions, planning, présences</td></tr>
+    <tr><td><b>Enseignant</b></td><td>Ses modules : présences et notes</td></tr>
+    <tr><td><b>Étudiant</b></td><td>Son parcours, ses notes, son certificat</td></tr>
+    <tr><td><b>Coordonnateurs</b></td><td>Consultation des chiffres de leur district ou pays</td></tr>
+  </tbody></table></div></section>
+  </div>`;
+
+/* ---------- Vues : Enseignant ---------- */
+V.tdash = () => {
+  const t = prof(S.me.teacher), ms = visibleModules();
+  return hdr(`Bonjour, ${esc(t.titre + ' ' + t.prenom)}`, `Vos modules · ${S.promo.nom}`) +
+  `<div class="mods">${ms.map(m => { const miss = S.students.filter(s => moy(grade(s.id, m.id)) == null).length;
+    return `<div class="mod"><h3>${esc(modTitle(m))}</h3>
+      <div class="small muted">${m.seances.length} séances · ${m.heures} h · examen ${m.exam ? 'le ' + fd(m.exam) : 'à planifier'}</div>
+      <div>${m.exam && m.exam > TODAY ? chip('blue','Examen à venir') : miss ? chip('warn', miss + ' notes à saisir') : chip('ok','Notes complètes')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="go" data-view="presences" data-mod="${m.id}">Présences</button><button class="btn sm primary" data-a="go" data-view="evaluations" data-mod="${m.id}">Saisir les notes</button></div></div>`; }).join('')}</div>` + timeline();
+};
+
+/* ---------- Vues : Étudiant ---------- */
+V.parcours = () => {
+  const s = stu(S.me.student), g = avgGen(s.id);
+  const valid = S.modules.filter(m => { const v = moy(grade(s.id, m.id)); return v != null && v >= S.seuil; }).length;
+  return `<div class="ph"><div class="hero-s"><div class="avatar">${initials(s)}</div><div><h1>${esc(full(s))}</h1><p class="sub">${esc(s.assemblee)} · ${S.promo.nom} · District de l'Estuaire</p></div></div></div>
+  <div class="kpis">
+    ${kpi('Épreuves validées', `${valid}/${S.modules.length}`, 'Prérequis, Éthique, 6 sessions')}
+    ${kpi('Moyenne provisoire', num(g.avg), 'pondérée par les coefficients')}
+    ${kpi('Présence', Math.round(attRate(s.id)*100) + ' %', 'toutes séances')}
+    ${kpi('Prochaine étape', fd(S.modules.find(m => m.exam > TODAY)?.exam || S.promo.delib), S.modules.find(m => m.exam > TODAY) ? 'examen Session 6' : 'délibération')}
+  </div>
+  <section class="card"><h2>Mes modules</h2><div class="mods">
+    ${S.modules.map(m => { const gg = grade(s.id, m.id), v = moy(gg);
+      const st = v != null ? (v >= S.seuil ? chip('ok','Validé') : chip('bad','À reprendre')) : (m.exam && m.exam > TODAY ? chip('blue','Examen le ' + fd(m.exam)) : chip('warn','Note en attente'));
+      return `<div class="mod"><div class="card-h" style="margin:0"><h3>${esc(modTitle(m))}</h3></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><span class="grade">${num(v)}<span class="small muted"> /20</span></span>${st}</div>
+        <div class="small muted">Écrit ${num(gg.ecrit)} · Diction ${num(gg.pratique)}</div></div>`; }).join('')}
+  </div></section>`;
+};
+
+V.calendrier = () => {
+  const ev = [
+    ...S.modules.filter(m => m.exam).map(m => ({ d:m.exam, t:'Examen · ' + modTitle(m) })),
+    { d:S.promo.delib, t:'Délibération' }, { d:S.promo.remise, t:'Remise des certificats' }
+  ].sort((a,b) => a.d.localeCompare(b.d));
+  return hdr('Mon calendrier', S.promo.nom + ' · ' + esc(S.promo.lieu)) +
+  `<section class="card"><div class="list">${ev.map(e => `<div class="li"><div><div class="t1">${esc(e.t)}</div><div class="small muted">${fdl(e.d)}</div></div>${e.d < TODAY ? chip('mute','Passé') : chip('blue','À venir')}</div>`).join('')}</div></section>`;
+};
+
+/* ---------- Navigation ---------- */
+const NAV = {
+  direction:[
+    ['Pilotage'], ['dashboard','Tableau de bord'], ['reseau','Réseau des écoles'], ['admissions','Admissions'],
+    ['Scolarité'], ['promotion','Promotion & calendrier'], ['programme','Programme'], ['etudiants','Étudiants'], ['enseignants','Enseignants'],
+    ['Suivi'], ['presences','Présences'], ['evaluations','Évaluations'], ['deliberation','Délibération'],
+    ['Réglages'], ['parametres','Paramètres']
+  ],
+  enseignant:[['Mon espace'], ['tdash','Accueil'], ['presences','Présences'], ['evaluations','Évaluations']],
+  etudiant:[['Mon espace'], ['parcours','Mon parcours'], ['calendrier','Mon calendrier']]
+};
+const HOME = { direction:'dashboard', enseignant:'tdash', etudiant:'parcours' };
+
+function render(){
+  document.querySelectorAll('#roles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === S.role));
+  const pend = S.candidates.filter(c => c.statut === 'attente').length;
+  $('#nav').innerHTML = NAV[S.role].map(it => it.length === 1 ? `<div class="label grp">${it[0]}</div>` :
+    `<button data-a="go" data-view="${it[0]}" ${S.view === it[0] ? 'aria-current="page"' : ''}><span>${it[1]}</span>${it[0]==='admissions' && pend ? `<span class="badge">${pend}</span>` : ''}</button>`).join('');
+  $('#view').innerHTML = V[S.view]();
+}
+
+/* ---------- Modale et toast ---------- */
+function openModal(html, wide){ const b = $('#modal-box'); b.className = 'modal' + (wide ? ' wide' : ''); b.innerHTML = html; $('#modal').hidden = false; const f = b.querySelector('input,select,button.primary'); if (f) f.focus(); }
+function closeModal(){ $('#modal').hidden = true; $('#modal-box').innerHTML = ''; }
+const mh = (t) => `<div class="modal-h"><h2>${t}</h2><button class="x" data-a="close" aria-label="Fermer">×</button></div>`;
+let tt;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
+
+/* ---------- Actions ---------- */
+const CRIT = ['Fidélité au texte biblique','Structure et clarté du message','Élocution et posture','Application à la vie de l\'assemblée'];
+const A = {
+  role: el => { S.role = el.dataset.role; S.view = HOME[S.role]; render(); window.scrollTo(0,0); },
+  go: el => { S.view = el.dataset.view; if (el.dataset.mod) { S.attModule = S.gradeModule = el.dataset.mod; S.attSeance = +(el.dataset.seance || 0); } render(); window.scrollTo(0,0); },
+  toast: el => toast(el.dataset.msg),
+  close: () => closeModal(),
+  'att-mod': el => { S.attModule = el.dataset.mod; S.attSeance = 0; render(); },
+  'att-seance': el => { S.attSeance = +el.dataset.k; render(); },
+  att: el => { S.att[`${S.attModule}|${S.attSeance}|${el.dataset.sid}`] = el.dataset.v; render(); },
+  'grade-mod': el => { S.gradeModule = el.dataset.mod; render(); },
+  admit: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.statut = 'admis'; render(); toast(`${full(c)} est admis(e) pour la Promotion 2027`); },
+  refuse: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.statut = 'refuse'; render(); toast(`Candidature de ${full(c)} refusée`); },
+  reopen: el => { S.candidates.find(x => x.id === el.dataset.cand).statut = 'attente'; render(); },
+  'del-prereq': el => { S.prereqs = S.prereqs.filter(p => p.id !== el.dataset.p); render(); toast('Condition retirée'); },
+  grille: el => {
+    const s = stu(el.dataset.sid), m = mod(S.gradeModule), g = grade(s.id, m.id), vals = g.grille || [3,3,3,3];
+    openModal(mh('Grille de diction') + `<form data-f="grille" data-sid="${s.id}"><div class="modal-b">
+      <p class="muted">${esc(full(s))} · ${esc(modTitle(m))}</p>
+      ${CRIT.map((c,i) => `<div class="crit"><span>${c}</span><input type="range" min="0" max="5" step="0.5" value="${vals[i]}" id="cr${i}" aria-label="${c}"><span class="tab" id="cv${i}">${num(vals[i])}</span></div>`).join('')}
+      <div class="li" style="border:0"><span class="label">Note de diction</span><span class="total tab" id="ctot">${num(vals.reduce((a,b)=>a+b,0))} /20</span></div>
+    </div><div class="modal-f"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn primary">Enregistrer la note</button></div></form>`);
+  },
+  cert: el => {
+    const s = stu(el.dataset.sid), g = avgGen(s.id);
+    openModal(mh(g.complete ? 'Certificat' : 'Aperçu du certificat') + `<div class="modal-b">
+      ${g.complete ? '' : '<div class="note"><b>Aperçu</b><span>Le certificat définitif sera disponible après la délibération.</span></div>'}
+      <div class="cert"><img class="c-logo" src="logo.png" alt="" width="84" height="84"><div class="c-org">Life World Mission · École des Prédicateurs<br>Gabon · District de l'Estuaire</div>
+        <h3>Certificat de formation</h3>
+        <p>La direction de l'École des Prédicateurs certifie que</p>
+        <div class="c-name">${esc(full(s))}</div>
+        <p>de l'${esc(s.assemblee.replace(/^Assemblée /,'assemblée '))}, a suivi la formation de la ${S.promo.nom}<br>(Prérequis, Éthique et déontologie, Sessions du séminaire biblique)</p>
+        <p>Moyenne générale : <b>${num(g.avg)}/20</b>${mention(g.avg) ? ' · mention <b>' + mention(g.avg) + '</b>' : ''}</p>
+        <p class="small">Fait à Libreville, le ${D(S.promo.remise).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</p>
+        <div class="c-sign"><div>Le Directeur de l'école</div><div>Le Coordonnateur national</div></div>
+      </div></div>
+      <div class="modal-f"><button class="btn" data-a="close">Fermer</button><button class="btn primary" ${g.complete ? '' : 'disabled'} data-a="toast" data-msg="Certificat PDF généré (fonction prévue)">Télécharger en PDF</button></div>`, true);
+  },
+  fiche: el => {
+    const s = stu(el.dataset.sid), g = avgGen(s.id);
+    openModal(mh(esc(full(s))) + `<div class="modal-b">
+      <p class="muted">${esc(s.assemblee)} · ${S.promo.nom} · présence ${Math.round(attRate(s.id)*100)} %</p>
+      <div class="tw"><table class="t"><thead><tr><th>Module</th><th class="n">Écrit</th><th class="n">Diction</th><th class="n">Moyenne</th></tr></thead><tbody>
+      ${S.modules.map(m => { const x = grade(s.id, m.id); return `<tr><td>${esc(modTitle(m))}</td><td class="n">${num(x.ecrit)}</td><td class="n">${num(x.pratique)}</td><td class="n"><b>${num(moy(x))}</b></td></tr>`; }).join('')}
+      </tbody></table></div><p>Moyenne générale provisoire : <b>${num(g.avg)}</b></p></div>
+      <div class="modal-f"><button class="btn" data-a="close">Fermer</button><button class="btn primary" data-a="cert" data-sid="${s.id}">Certificat</button></div>`, true);
+  },
+  'new-cand': () => openModal(mh('Nouvelle candidature') + `<form data-f="cand"><div class="modal-b"><div class="form">
+      <div class="field"><label for="nc-prenom">Prénom</label><input id="nc-prenom" required></div>
+      <div class="field"><label for="nc-nom">Nom</label><input id="nc-nom" required></div>
+      <div class="field"><label for="nc-nn">Date de nouvelle naissance</label><input id="nc-nn" type="date" max="${TODAY}"></div>
+      <div class="field"><label for="nc-f">Formations classiques suivies</label><input id="nc-f" type="number" min="0" value="0"></div>
+      <div class="field full"><label for="nc-ass">Assemblée</label><select id="nc-ass">${[...new Set(S.students.map(s => s.assemblee))].map(a => `<option>${esc(a)}</option>`).join('')}</select></div>
+    </div></div><div class="modal-f"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn primary">Enregistrer</button></div></form>`),
+  'new-mod': () => openModal(mh('Ajouter un module') + `<form data-f="mod"><div class="modal-b"><div class="form">
+      <div class="field full"><label for="nm-nom">Intitulé</label><input id="nm-nom" required placeholder="Ex. : Homilétique"></div>
+      <div class="field"><label for="nm-h">Volume horaire</label><input id="nm-h" type="number" min="1" value="9"></div>
+      <div class="field"><label for="nm-c">Coefficient</label><input id="nm-c" type="number" min="1" value="1"></div>
+      <div class="field"><label for="nm-p">Enseignant</label><select id="nm-p">${S.teachers.map(t => `<option value="${t.id}">${esc(t.titre + ' ' + full(t))}</option>`).join('')}</select></div>
+      <div class="field"><label for="nm-r">Requiert</label><select id="nm-r"><option value="">Rien</option>${S.modules.map(m => `<option value="${m.id}">${esc(modTitle(m))}</option>`).join('')}</select></div>
+      <div class="field full"><label for="nm-mode">Mode</label><select id="nm-mode"><option>Présentiel</option><option disabled>En ligne (prévu)</option></select></div>
+    </div></div><div class="modal-f"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn primary">Ajouter</button></div></form>`),
+  rename: el => { const m = mod(el.dataset.mod);
+    openModal(mh(`Session ${m.session} du séminaire`) + `<form data-f="rename" data-mod="${m.id}"><div class="modal-b"><div class="field"><label for="rn">Intitulé de la session</label><input id="rn" required value="${esc(m.nom)}"></div></div>
+      <div class="modal-f"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn primary">Enregistrer</button></div></form>`); }
+};
+const C = {
+  prereq: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.checks[el.dataset.p] = el.checked; render(); const f = document.getElementById(el.id); if (f) f.focus(); },
+  grade: el => {
+    const k = el.dataset.sid + '|' + S.gradeModule, g = S.grades[k] = S.grades[k] || {};
+    if (el.value === '') delete g.ecrit; else g.ecrit = Math.max(0, Math.min(20, parseFloat(el.value)));
+    render(); toast('Note enregistrée');
+  },
+  seuil: el => { const v = parseFloat(el.value); if (!isNaN(v)) { S.seuil = Math.max(0, Math.min(20, v)); toast('Seuil mis à jour : ' + num(S.seuil) + '/20'); } }
+};
+const F = {
+  grille: f => { const vals = CRIT.map((_,i) => parseFloat(f.querySelector('#cr' + i).value)); const k = f.dataset.sid + '|' + S.gradeModule;
+    const g = S.grades[k] = S.grades[k] || {}; g.grille = vals; g.pratique = vals.reduce((a,b) => a+b, 0); closeModal(); render(); toast('Note de diction enregistrée'); },
+  cand: f => { S.candidates.push({ id:'c' + Date.now(), prenom:f.querySelector('#nc-prenom').value.trim(), nom:f.querySelector('#nc-nom').value.trim(), assemblee:f.querySelector('#nc-ass').value, depot:TODAY, recommandePar:'—', nn:f.querySelector('#nc-nn').value || null, formations:+f.querySelector('#nc-f').value || 0, checks:{ p3: !!f.querySelector('#nc-nn').value }, statut:'attente' }); closeModal(); render(); toast('Candidature enregistrée'); },
+  mod: f => { const r = f.querySelector('#nm-r').value;
+    S.modules.push({ id:'M' + Date.now(), nom:f.querySelector('#nm-nom').value.trim(), groupe:'autre', heures:+f.querySelector('#nm-h').value || 1, coef:+f.querySelector('#nm-c').value || 1, prof:f.querySelector('#nm-p').value, prereq:r ? [r] : [], exam:null, mode:'Présentiel', seances:[] });
+    closeModal(); render(); toast('Module ajouté au programme'); },
+  rename: f => { mod(f.dataset.mod).nom = f.querySelector('#rn').value.trim(); closeModal(); render(); toast('Intitulé enregistré'); },
+  prereq: f => { const v = f.querySelector('#new-prereq').value.trim(); if (v) { S.prereqs.push({ id:'p' + Date.now(), label:v }); render(); toast('Condition ajoutée'); } }
+};
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') return closeModal();
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  if (el.closest('form') && el.tagName === 'BUTTON' && !el.dataset.a) return;
+  A[el.dataset.a]?.(el, e);
+});
+document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el) C[el.dataset.c]?.(el); });
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; F[f.dataset.f]?.(f); });
+document.addEventListener('input', e => {
+  if (!e.target.id || !e.target.id.startsWith('cr')) return;
+  const i = e.target.id.slice(2); $('#cv' + i).textContent = num(parseFloat(e.target.value));
+  let t = 0; for (let j = 0; j < CRIT.length; j++) t += parseFloat($('#cr' + j).value); $('#ctot').textContent = num(t) + ' /20';
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+
+render();
+
+/* ---------- Application installable (PWA) ---------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker non enregistré', err)));
+}
+</script>
+
+</body></html>
