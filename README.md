@@ -56,11 +56,11 @@ l'enseignant ses modules, l'étudiant ses propres notes (et ses résultats une f
 seulement des totaux. Une école ne voit jamais les données d'une autre. Les notes se verrouillent après publication.
 
 **Mise en service (une seule fois).**
-1. Créer le projet sur supabase.com (région Europe), offre Pro.
-2. *SQL Editor* : exécuter dans l'ordre les 3 fichiers de `supabase/migrations/`.
-3. *Authentication > Providers > Email* : désactiver « Allow new users to sign up » (les comptes sont créés par l'administrateur).
-4. Créer l'école : une ligne dans `entites_eglise` pour chaque niveau (Bureau Afrique, zone, Gabon, District de l'Estuaire),
-   une ligne dans `ecoles`, puis les assemblées, conditions d'admission et critères de diction.
+1. Créer le projet sur supabase.com (région Europe). L'offre gratuite suffit pour démarrer (voir plus bas).
+2. *SQL Editor* : coller et exécuter `supabase/installation.sql` (les 3 migrations réunies).
+3. *SQL Editor* : coller et exécuter `supabase/initialisation_ecole.sql` (district de l'Estuaire, école, programme,
+   conditions d'admission, grille de diction, Promotion 2026), puis ajouter assemblées et enseignants.
+4. *Authentication > Providers > Email* : désactiver « Allow new users to sign up » (les comptes sont créés par l'administrateur).
 5. *Authentication > Users > Invite user* pour chaque personne, puis une ligne dans `roles_utilisateurs`
    (rôle `direction`, `secretariat`, `enseignant` ou `etudiant`, et l'école). Pour un enseignant ou un étudiant,
    renseigner aussi `user_id` sur sa fiche dans `enseignants` ou `etudiants`.
@@ -72,6 +72,12 @@ seulement des totaux. Une école ne voit jamais les données d'une autre. Les no
 et Supabase fait passer toutes les requêtes par un *pool* de connexions : 5 000 personnes connectées n'occupent
 que quelques dizaines de connexions réelles à la base. Avant une journée où tout le monde se connecte en même
 temps, lancer `tests/charge-5000.js` et, si besoin, passer la taille de calcul de *Small* à *Medium* dans Supabase.
+
+**Offre gratuite (pour démarrer).** Elle fait tourner la même base, sans rien changer au code. Limites :
+500 Mo de données (largement assez pour l'école), le projet se met en pause après une semaine sans activité
+(on le réactive d'un clic dans le tableau de bord Supabase), et **aucune sauvegarde automatique** : lancer
+`outils/sauvegarde.ps1` chaque semaine. Elle sert à tester avec quelques utilisateurs ; pour ouvrir aux 5 000,
+passer à une offre payante (Supabase Pro, ou l'hébergeur choisi), la base restant la même.
 
 **Sauvegardes.** L'offre Pro garde une sauvegarde par jour pendant 7 jours. Pour une copie hors de Supabase,
 exporter la base une fois par semaine (*Database > Backups* ou `pg_dump`) et la ranger sur un autre support.
