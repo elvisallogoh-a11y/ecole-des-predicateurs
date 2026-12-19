@@ -1,6 +1,6 @@
 /* Service worker de l'École des Prédicateurs : fonctionnement hors ligne.
    Changer VERSION à chaque mise à jour du site pour forcer le rafraîchissement du cache. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'ecole-predicateurs-' + VERSION;
 const FILES = [
   './',
@@ -8,6 +8,9 @@ const FILES = [
   './manifest.webmanifest',
   './logo.png',
   './favicon.png',
+  './js/config.js',
+  './js/db.js',
+  './js/vendor/supabase-js-2.120.1.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',
@@ -49,6 +52,13 @@ self.addEventListener('fetch', e => {
         return hit || net;
       }))
     );
+    return;
+  }
+
+  // Réglage de connexion à la base : réseau d'abord, pour qu'un changement s'applique tout de suite.
+  if (url.origin === self.location.origin && url.pathname.endsWith('/js/config.js')) {
+    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
+      .catch(() => caches.match(req)));
     return;
   }
 

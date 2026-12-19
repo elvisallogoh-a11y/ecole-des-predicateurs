@@ -294,6 +294,9 @@ tr.clickable:hover td{background:var(--surface-2)}
 <div class="modal-back" id="modal" hidden><div class="modal" role="dialog" aria-modal="true" id="modal-box"></div></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase-js-2.120.1.js"></script>
+<script src="js/db.js"></script>
 <script>
 /* ---------- Utilitaires ---------- */
 const $ = s => document.querySelector(s);
@@ -306,7 +309,11 @@ const fd = s => s ? D(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'
 const fdl = s => D(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const num = n => n == null ? '—' : (Math.round(n*100)/100).toLocaleString('fr-FR',{maximumFractionDigits:2});
 const hash = s => { let x = 7; for (const c of s) x = (x*31 + c.charCodeAt(0)) >>> 0; return x; };
-const TODAY = '2026-12-03';
+// Mode démonstration : date figée pour que les données fictives restent parlantes. Avec la base : date du jour.
+const LIVE = !!(window.DB && DB.actif);
+const TODAY = LIVE ? iso(new Date()) : '2026-12-03';
+// Identifiant d'un nouvel enregistrement (UUID quand la base est branchée).
+const nid = p => LIVE ? crypto.randomUUID() : p + Date.now();
 
 /* ---------- Données de démonstration (fictives) ---------- */
 const S = {
@@ -708,12 +715,12 @@ const A = {
   close: () => closeModal(),
   'att-mod': el => { S.attModule = el.dataset.mod; S.attSeance = 0; render(); },
   'att-seance': el => { S.attSeance = +el.dataset.k; render(); },
-  att: el => { S.att[`${S.attModule}|${S.attSeance}|${el.dataset.sid}`] = el.dataset.v; render(); },
+  att: el => { S.att[`${S.attModule}|${S.attSeance}|${el.dataset.sid}`] = el.dataset.v; render(); if (LIVE) DB.presence(S.attModule, S.attSeance, el.dataset.sid, el.dataset.v); },
   'grade-mod': el => { S.gradeModule = el.dataset.mod; render(); },
-  admit: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.statut = 'admis'; render(); toast(`${full(c)} est admis(e) pour la Promotion 2027`); },
-  refuse: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.statut = 'refuse'; render(); toast(`Candidature de ${full(c)} refusée`); },
-  reopen: el => { S.candidates.find(x => x.id === el.dataset.cand).statut = 'attente'; render(); },
-  'del-prereq': el => { S.prereqs = S.prereqs.filter(p => p.id !== el.dataset.p); render(); toast('Condition retirée'); },
+  admit: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.statut = 'admis'; render(); if (LIVE) DB.admettre(c.id); toast(`${full(c)} est admis(e) pour la Promotion 2027`); },
+  refuse: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.statut = 'refuse'; render(); if (LIVE) DB.statutCandidature(c.id, 'refuse'); toast(`Candidature de ${full(c)} refusée`); },
+  reopen: el => { S.candidates.find(x => x.id === el.dataset.cand).statut = 'attente'; render(); if (LIVE) DB.statutCandidature(el.dataset.cand, 'attente'); },
+  'del-prereq': el => { S.prereqs = S.prereqs.filter(p => p.id !== el.dataset.p); render(); if (LIVE) DB.retirerCondition(el.dataset.p); toast('Condition retirée'); },
   grille: el => {
     const s = stu(el.dataset.sid), m = mod(S.gradeModule), g = grade(s.id, m.id), vals = g.grille || [3,3,3,3];
     openModal(mh('Grille de diction') + `<form data-f="grille" data-sid="${s.id}"><div class="modal-b">
@@ -751,7 +758,7 @@ const A = {
       <div class="field"><label for="nc-nom">Nom</label><input id="nc-nom" required></div>
       <div class="field"><label for="nc-nn">Date de nouvelle naissance</label><input id="nc-nn" type="date" max="${TODAY}"></div>
       <div class="field"><label for="nc-f">Formations classiques suivies</label><input id="nc-f" type="number" min="0" value="0"></div>
-      <div class="field full"><label for="nc-ass">Assemblée</label><select id="nc-ass">${[...new Set(S.students.map(s => s.assemblee))].map(a => `<option>${esc(a)}</option>`).join('')}</select></div>
+      <div class="field full"><label for="nc-ass">Assemblée</label><select id="nc-ass">${(LIVE ? Object.keys(DB.ids.assemblee) : [...new Set(S.students.map(s => s.assemblee))]).map(a => `<option>${esc(a)}</option>`).join('')}</select></div>
     </div></div><div class="modal-f"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn primary">Enregistrer</button></div></form>`),
   'new-mod': () => openModal(mh('Ajouter un module') + `<form data-f="mod"><div class="modal-b"><div class="form">
       <div class="field full"><label for="nm-nom">Intitulé</label><input id="nm-nom" required placeholder="Ex. : Homilétique"></div>
@@ -766,23 +773,23 @@ const A = {
       <div class="modal-f"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn primary">Enregistrer</button></div></form>`); }
 };
 const C = {
-  prereq: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.checks[el.dataset.p] = el.checked; render(); const f = document.getElementById(el.id); if (f) f.focus(); },
+  prereq: el => { const c = S.candidates.find(x => x.id === el.dataset.cand); c.checks[el.dataset.p] = el.checked; render(); if (LIVE) DB.conditionCandidature(c.id, el.dataset.p, el.checked); const f = document.getElementById(el.id); if (f) f.focus(); },
   grade: el => {
     const k = el.dataset.sid + '|' + S.gradeModule, g = S.grades[k] = S.grades[k] || {};
     if (el.value === '') delete g.ecrit; else g.ecrit = Math.max(0, Math.min(20, parseFloat(el.value)));
-    render(); toast('Note enregistrée');
+    render(); toast('Note enregistrée'); if (LIVE) DB.noteEcrit(el.dataset.sid, S.gradeModule, g.ecrit ?? null);
   },
-  seuil: el => { const v = parseFloat(el.value); if (!isNaN(v)) { S.seuil = Math.max(0, Math.min(20, v)); toast('Seuil mis à jour : ' + num(S.seuil) + '/20'); } }
+  seuil: el => { const v = parseFloat(el.value); if (!isNaN(v)) { S.seuil = Math.max(0, Math.min(20, v)); if (LIVE) DB.seuil(S.seuil); toast('Seuil mis à jour : ' + num(S.seuil) + '/20'); } }
 };
 const F = {
   grille: f => { const vals = CRIT.map((_,i) => parseFloat(f.querySelector('#cr' + i).value)); const k = f.dataset.sid + '|' + S.gradeModule;
-    const g = S.grades[k] = S.grades[k] || {}; g.grille = vals; g.pratique = vals.reduce((a,b) => a+b, 0); closeModal(); render(); toast('Note de diction enregistrée'); },
-  cand: f => { S.candidates.push({ id:'c' + Date.now(), prenom:f.querySelector('#nc-prenom').value.trim(), nom:f.querySelector('#nc-nom').value.trim(), assemblee:f.querySelector('#nc-ass').value, depot:TODAY, recommandePar:'—', nn:f.querySelector('#nc-nn').value || null, formations:+f.querySelector('#nc-f').value || 0, checks:{ p3: !!f.querySelector('#nc-nn').value }, statut:'attente' }); closeModal(); render(); toast('Candidature enregistrée'); },
+    const g = S.grades[k] = S.grades[k] || {}; g.grille = vals; g.pratique = vals.reduce((a,b) => a+b, 0); closeModal(); render(); if (LIVE) DB.grille(f.dataset.sid, S.gradeModule, vals); toast('Note de diction enregistrée'); },
+  cand: f => { const c = { id:nid('c'), prenom:f.querySelector('#nc-prenom').value.trim(), nom:f.querySelector('#nc-nom').value.trim(), assemblee:f.querySelector('#nc-ass').value, depot:TODAY, recommandePar:'—', nn:f.querySelector('#nc-nn').value || null, formations:+f.querySelector('#nc-f').value || 0, checks:LIVE ? {} : { p3: !!f.querySelector('#nc-nn').value }, statut:'attente' }; S.candidates.push(c); closeModal(); render(); toast('Candidature enregistrée'); if (LIVE) DB.nouvelleCandidature(c); },
   mod: f => { const r = f.querySelector('#nm-r').value;
-    S.modules.push({ id:'M' + Date.now(), nom:f.querySelector('#nm-nom').value.trim(), groupe:'autre', heures:+f.querySelector('#nm-h').value || 1, coef:+f.querySelector('#nm-c').value || 1, prof:f.querySelector('#nm-p').value, prereq:r ? [r] : [], exam:null, mode:'Présentiel', seances:[] });
-    closeModal(); render(); toast('Module ajouté au programme'); },
-  rename: f => { mod(f.dataset.mod).nom = f.querySelector('#rn').value.trim(); closeModal(); render(); toast('Intitulé enregistré'); },
-  prereq: f => { const v = f.querySelector('#new-prereq').value.trim(); if (v) { S.prereqs.push({ id:'p' + Date.now(), label:v }); render(); toast('Condition ajoutée'); } }
+    const m = { id:nid('M'), moduleId:LIVE ? crypto.randomUUID() : undefined, nom:f.querySelector('#nm-nom').value.trim(), groupe:'autre', heures:+f.querySelector('#nm-h').value || 1, coef:+f.querySelector('#nm-c').value || 1, prof:f.querySelector('#nm-p').value, prereq:r ? [r] : [], exam:null, mode:'Présentiel', seances:[] };
+    S.modules.push(m); closeModal(); render(); toast('Module ajouté au programme'); if (LIVE) DB.nouveauModule(m); },
+  rename: f => { const m = mod(f.dataset.mod); m.nom = f.querySelector('#rn').value.trim(); closeModal(); render(); if (LIVE) DB.renommerModule(m.moduleId || m.id, m.nom); toast('Intitulé enregistré'); },
+  prereq: f => { const v = f.querySelector('#new-prereq').value.trim(); if (v) { const id = nid('p'); S.prereqs.push({ id, label:v }); render(); if (LIVE) DB.ajouterCondition(id, v, S.prereqs.length); toast('Condition ajoutée'); } }
 };
 
 document.addEventListener('click', e => {
@@ -800,7 +807,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 
-render();
+// Avec la base : écran de connexion puis chargement des vraies données. Sinon : démonstration.
+if (LIVE) DB.demarrer({ S, render, toast, CRIT }); else render();
 
 /* ---------- Application installable (PWA) ---------- */
 if ('serviceWorker' in navigator) {
