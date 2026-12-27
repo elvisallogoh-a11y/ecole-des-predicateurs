@@ -306,7 +306,7 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const D = s => new Date(s + 'T00:00:00');
 const addDays = (s,n) => { const d = D(s); d.setDate(d.getDate()+n); return iso(d); };
 const fd = s => s ? D(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}) : 'à planifier';
-const fdl = s => D(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fdl = s => !s ? 'à planifier' : D(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const num = n => n == null ? '—' : (Math.round(n*100)/100).toLocaleString('fr-FR',{maximumFractionDigits:2});
 const hash = s => { let x = 7; for (const c of s) x = (x*31 + c.charCodeAt(0)) >>> 0; return x; };
 // Mode démonstration : date figée pour que les données fictives restent parlantes. Avec la base : date du jour.
@@ -317,7 +317,7 @@ const nid = p => LIVE ? crypto.randomUUID() : p + Date.now();
 
 /* ---------- Données de démonstration (fictives) ---------- */
 const S = {
-  role:'direction', view:'dashboard',
+  role:'direction', view:'dashboard', district:"District de l'Estuaire",
   me:{ student:'s1', teacher:'t2' },
   attModule:'SB5', attSeance:2, gradeModule:'SB5',
   seuil:10,
@@ -423,6 +423,7 @@ const who = (p, sub) => `<div class="who"><b>${esc(full(p))}</b><span>${esc(sub)
 
 function periodChip(){
   const p = S.promo;
+  if (!p.coursDebut) return chip('mute','Calendrier à fixer');
   if (TODAY < p.coursDebut) return chip('mute','Promotion à venir');
   if (TODAY <= p.coursFin) return chip('ok','Période de cours');
   if (TODAY < p.evalDebut) return chip('mute','Intersession');
@@ -431,7 +432,9 @@ function periodChip(){
   return chip('ok','Promotion clôturée');
 }
 function timeline(){
-  const p = S.promo, a = D(p.coursDebut), b = D(p.remise);
+  const p = S.promo;
+  if (!p.coursDebut || !p.remise) return `<section class="card"><div class="card-h"><h2>${esc(p.nom)} · calendrier</h2>${chip('mute','Calendrier à fixer')}</div><p class="muted">Les dates de cours, d'évaluation et de délibération ne sont pas encore fixées pour cette promotion.</p></section>`;
+  const a = D(p.coursDebut), b = D(p.remise);
   const pc = s => Math.max(0, Math.min(100, (D(s) - a) / (b - a) * 100));
   return `<section class="card">
     <div class="card-h"><h2>${p.nom} · calendrier</h2>${periodChip()}</div>
@@ -459,7 +462,7 @@ V.dashboard = () => {
   const missing = S.modules.filter(m => m.exam && m.exam <= TODAY)
     .map(m => ({ m, n: S.students.filter(s => moy(grade(s.id, m.id)) == null).length })).filter(x => x.n);
   const exams = S.modules.filter(m => m.exam).sort((a,b) => a.exam.localeCompare(b.exam));
-  return hdr('Tableau de bord', `${S.promo.nom} · District de l'Estuaire · Gabon`) + timeline() +
+  return hdr('Tableau de bord', `${S.promo.nom} · ${esc(S.district)} · Gabon`) + timeline() +
   `<div class="kpis">
     ${kpi('Étudiants', S.students.length, 'inscrits à la promotion')}
     ${kpi('Enseignants', S.teachers.length, 'corps enseignant du district')}
@@ -491,14 +494,14 @@ V.reseau = () => hdr('Réseau des écoles', "L'école est rattachée à l'organi
     <div class="node l1"><div><b>Bureau Afrique</b><div class="small muted">38 pays en Afrique + diaspora</div></div>${chip('mute','Vue consolidée')}</div>
     <div class="node l2"><div><b>Zone ecclésiastique (nom à renseigner)</b><div class="small muted">Point focal de la zone</div></div>${chip('mute','1 pays actif')}</div>
     <div class="node l2 active"><div><b>Gabon</b><div class="small muted">Coordonnateur national</div></div>${chip('ok','Pays pilote')}</div>
-    <div class="node l3 active"><div><b>District de l'Estuaire</b><div class="small muted">${S.students.length} étudiants · ${S.teachers.length} enseignants · ${S.promo.nom}</div></div>${chip('ok','École active')}</div>
+    <div class="node l3 active"><div><b>${esc(S.district)}</b><div class="small muted">${S.students.length} étudiants · ${S.teachers.length} enseignants · ${S.promo.nom}</div></div>${chip('ok','École active')}</div>
     <div class="node l3"><div><b>Autres districts du Gabon</b><div class="small muted">Une école peut être ouverte dans chaque district</div></div><button class="btn sm" data-a="toast" data-msg="Ouverture d'une école de district : fonctionnalité prévue">Ouvrir une école</button></div>
     <div class="node l2"><div><b>Autres pays et diaspora</b><div class="small muted">Déploiement progressif après le pilote</div></div>${chip('mute','À configurer')}</div>
   </div></section>`;
 
 V.admissions = () => {
   const att = S.candidates.filter(c => c.statut === 'attente'), adm = S.candidates.filter(c => c.statut === 'admis'), ref = S.candidates.filter(c => c.statut === 'refuse');
-  return hdr('Admissions', 'Candidatures pour la Promotion 2027 · District de l\'Estuaire', `<button class="btn primary" data-a="new-cand">Nouvelle candidature</button>`) +
+  return hdr('Admissions', `Candidatures · ${esc(S.district)}`, `<button class="btn primary" data-a="new-cand">Nouvelle candidature</button>`) +
   `<div class="note"><b>Conditions</b><span>Selon la règle de l'Église, les femmes ne prêchent pas : seuls les hommes peuvent intégrer l'école comme aspirants prédicateurs. La liste des conditions d'admission est provisoire et se modifie dans <button class="link" data-a="go" data-view="parametres">Paramètres</button>. Une candidature ne peut être admise que lorsque toutes les conditions sont cochées. Une fois admis, l'étudiant commence par le module Prérequis.</span></div>
   <section class="card"><div class="card-h"><h2>En attente de décision</h2>${chip('gold', att.length + ' dossier' + (att.length>1?'s':''))}</div>
     ${att.length ? att.map(c => { const n = S.prereqs.filter(p => c.checks[p.id]).length, ok = n === S.prereqs.length;
@@ -551,7 +554,7 @@ V.etudiants = () => hdr('Étudiants', `${S.promo.nom} · ${S.students.length} in
     return `<tr class="clickable" data-a="fiche" data-sid="${s.id}"><td>${who(s, s.assemblee)}</td><td class="n">${Math.round(attRate(s.id)*100)} %</td><td class="n">${num(g.avg)}</td><td>${chip('ok','Inscrit')}</td></tr>`; }).join('')}
   </tbody></table></div></section>`;
 
-V.enseignants = () => hdr('Corps enseignant', `${S.teachers.length} enseignants · District de l'Estuaire`, `<button class="btn" data-a="toast" data-msg="Ajout d'un enseignant : formulaire prévu dans la version 1">Ajouter un enseignant</button>`) +
+V.enseignants = () => hdr('Corps enseignant', `${S.teachers.length} enseignants · ${esc(S.district)}`, `<button class="btn" data-a="toast" data-msg="Ajout d'un enseignant : formulaire prévu dans la version 1">Ajouter un enseignant</button>`) +
   `<div class="mods">${S.teachers.map(t => { const ms = S.modules.filter(m => m.prof === t.id), h = ms.reduce((a,m) => a + m.heures, 0);
     return `<div class="mod"><div style="display:flex;gap:12px;align-items:center"><div class="avatar" style="width:42px;height:42px;font-size:.95rem">${initials(t)}</div>${who({prenom:t.titre + ' ' + t.prenom, nom:t.nom}, t.assemblee)}</div>
       <div class="label">Modules</div><div class="list">${ms.map(m => `<div class="small">${esc(modTitle(m))}</div>`).join('') || '<span class="small muted">Aucun</span>'}</div>
@@ -560,6 +563,7 @@ V.enseignants = () => hdr('Corps enseignant', `${S.teachers.length} enseignants 
 /* ---------- Vues partagées : présences et évaluations ---------- */
 V.presences = () => {
   const ms = visibleModules();
+  if (!ms.length) return hdr('Présences', 'Feuille d\'appel par séance') + `<section class="card"><p class="muted">Aucun module ${S.role === 'enseignant' ? 'ne vous est encore confié' : 'n\'est encore au programme de cette promotion'}.</p></section>`;
   if (!ms.find(m => m.id === S.attModule)) { S.attModule = ms[0].id; S.attSeance = 0; }
   const m = mod(S.attModule);
   const head = hdr('Présences', 'Feuille d\'appel par séance');
@@ -582,6 +586,7 @@ V.presences = () => {
 
 V.evaluations = () => {
   const ms = visibleModules();
+  if (!ms.length) return hdr('Évaluations', 'Moyenne du module = (épreuve écrite + diction) ÷ 2') + `<section class="card"><p class="muted">Aucun module ${S.role === 'enseignant' ? 'ne vous est encore confié' : 'n\'est encore au programme de cette promotion'}.</p></section>`;
   if (!ms.find(m => m.id === S.gradeModule)) S.gradeModule = ms[0].id;
   const m = mod(S.gradeModule);
   const done = S.students.filter(s => moy(grade(s.id, m.id)) != null).length;
@@ -653,7 +658,7 @@ V.tdash = () => {
 V.parcours = () => {
   const s = stu(S.me.student), g = avgGen(s.id);
   const valid = S.modules.filter(m => { const v = moy(grade(s.id, m.id)); return v != null && v >= S.seuil; }).length;
-  return `<div class="ph"><div class="hero-s"><div class="avatar">${initials(s)}</div><div><h1>${esc(full(s))}</h1><p class="sub">${esc(s.assemblee)} · ${S.promo.nom} · District de l'Estuaire</p></div></div></div>
+  return `<div class="ph"><div class="hero-s"><div class="avatar">${initials(s)}</div><div><h1>${esc(full(s))}</h1><p class="sub">${esc(s.assemblee)} · ${S.promo.nom} · ${esc(S.district)}</p></div></div></div>
   <div class="kpis">
     ${kpi('Épreuves validées', `${valid}/${S.modules.length}`, 'Prérequis, Éthique, 6 sessions')}
     ${kpi('Moyenne provisoire', num(g.avg), 'pondérée par les coefficients')}
@@ -733,7 +738,7 @@ const A = {
     const s = stu(el.dataset.sid), g = avgGen(s.id);
     openModal(mh(g.complete ? 'Certificat' : 'Aperçu du certificat') + `<div class="modal-b">
       ${g.complete ? '' : '<div class="note"><b>Aperçu</b><span>Le certificat définitif sera disponible après la délibération.</span></div>'}
-      <div class="cert"><img class="c-logo" src="logo.png" alt="" width="84" height="84"><div class="c-org">Life World Mission · École des Prédicateurs<br>Gabon · District de l'Estuaire</div>
+      <div class="cert"><img class="c-logo" src="logo.png" alt="" width="84" height="84"><div class="c-org">Life World Mission · École des Prédicateurs<br>Gabon · ${esc(S.district)}</div>
         <h3>Certificat de formation</h3>
         <p>La direction de l'École des Prédicateurs certifie que</p>
         <div class="c-name">${esc(full(s))}</div>

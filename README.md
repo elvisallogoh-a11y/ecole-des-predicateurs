@@ -57,7 +57,7 @@ seulement des totaux. Une école ne voit jamais les données d'une autre. Les no
 
 **Mise en service (une seule fois).**
 1. Créer le projet sur supabase.com (région Europe). L'offre gratuite suffit pour démarrer (voir plus bas).
-2. *SQL Editor* : coller et exécuter `supabase/installation.sql` (les 3 migrations réunies).
+2. *SQL Editor* : coller et exécuter `supabase/installation.sql` (les migrations réunies).
 3. *SQL Editor* : coller et exécuter `supabase/initialisation_ecole.sql` (district de l'Estuaire, école, programme,
    conditions d'admission, grille de diction, Promotion 2026), puis ajouter assemblées et enseignants.
 4. *Authentication > Providers > Email* : désactiver « Allow new users to sign up » (les comptes sont créés par l'administrateur).

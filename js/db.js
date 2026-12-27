@@ -86,12 +86,46 @@
     return DB.roles.length > 0;
   };
 
-  DB.charger = async function () {
+  DB.charger = async function (promotionId) {
     const { S } = DB.app;
-    const { data, error } = await DB.client.rpc('etat_ecole');
+    const { data, error } = await DB.client.rpc('etat_ecole', promotionId ? { p_promotion: promotionId } : {});
     if (error) throw error;
     if (!data) return false;
-    return DB.appliquer(S, data);
+    const ok = DB.appliquer(S, data);
+    await DB.chargerEcoles();
+    return ok;
+  };
+
+  /* ---------- Écoles accessibles : passer d'un district à l'autre ---------- */
+  DB.ecoles = [];
+  DB.chargerEcoles = async function () {
+    const { S } = DB.app;
+    const { data, error } = await DB.client.rpc('mes_ecoles');
+    DB.ecoles = (!error && Array.isArray(data)) ? data : [];
+    const ici = DB.ecoles.find(e => e.ecole_id === DB.ecoleId);
+    if (ici) S.district = ici.district;
+    const sel = document.getElementById('sel-district');
+    if (!sel) return;
+    const ouvrables = DB.ecoles.filter(e => e.promotion_id);
+    sel.innerHTML = ouvrables.map(e => `<option value="${echapper(e.promotion_id)}" ${e.ecole_id === DB.ecoleId ? 'selected' : ''}>${echapper(e.district)}</option>`).join('')
+      || `<option>${echapper(S.district || '')}</option>`;
+    sel.disabled = ouvrables.length < 2;
+    if (!sel.dataset.branche) {
+      sel.dataset.branche = '1';
+      sel.addEventListener('change', async () => {
+        const { S, render, toast } = DB.app;
+        sel.disabled = true;
+        try {
+          const ok = await DB.charger(sel.value);
+          if (!ok) { toast('Vous n\'avez pas accès à cette école.'); return; }
+          S.view = ({ direction: 'dashboard', enseignant: 'tdash', etudiant: 'parcours' })[S.role];
+          barreUtilisateur(DB.email || '');
+          render(); window.scrollTo(0, 0);
+          toast('École ouverte : ' + S.district);
+        } catch (err) { console.error(err); toast('Impossible d\'ouvrir cette école pour le moment.'); }
+        finally { sel.disabled = (DB.ecoles.filter(e => e.promotion_id).length < 2); }
+      });
+    }
   };
 
   /* ---------- Enregistrements ---------- */
@@ -221,7 +255,8 @@
     }
     const cx = document.getElementById('connexion'); if (cx) cx.hidden = true;
     S.view = ({ direction: 'dashboard', enseignant: 'tdash', etudiant: 'parcours' })[S.role];
-    barreUtilisateur(data.session.user.email);
+    DB.email = data.session.user.email;
+    barreUtilisateur(DB.email);
     render();
   }
 
