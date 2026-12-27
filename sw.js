@@ -1,6 +1,6 @@
 /* Service worker de l'École des Prédicateurs : fonctionnement hors ligne.
    Changer VERSION à chaque mise à jour du site pour forcer le rafraîchissement du cache. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'ecole-predicateurs-' + VERSION;
 const FILES = [
   './',
